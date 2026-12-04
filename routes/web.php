@@ -1,85 +1,131 @@
 
 <?php
 
-use App\Http\Controllers\KategoriPakaianController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\PemesananController;
 
-// Halaman utama
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KategoriPakaianController;
+use App\Http\Controllers\PakaianController;
+use App\Http\Controllers\PemesananController;
+use App\Http\Controllers\PemesananVendorController;
+
+// ==========================================
+// GUEST
+// ==========================================
+
 Route::get('/', function () {
     return view('welcome');
+})->name('home');
+
+// ==========================================
+// REGISTER
+// ==========================================
+
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
+
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('register.process');
+
+    // ==========================================
+    // LOGIN
+    // ==========================================
+
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->name('login.process');
 });
 
-// Registrasi
-Route::get('/register', [AuthController::class, 'showRegister'])
-    ->middleware('guest')
-    ->name('register');
+// ==========================================
+// DASHBOARD SEMUA ROLE
+// ==========================================
 
-Route::post('/register', [AuthController::class, 'register'])
-    ->middleware('guest')
-    ->name('register.process');
-
-// Login
-Route::get('/login', [AuthController::class, 'showLogin'])
-    ->middleware('guest')
-    ->name('login');
-
-Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('guest')
-    ->name('login.process');
-
-// Dashboard
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware('auth')->name('dashboard');
 
-// Master Data Kategori Pakaian
+// ==========================================
+// MASTER DATA KATEGORI PAKAIAN (SUPERADMIN)
+// ==========================================
+
 Route::middleware(['auth', 'role:Superadmin'])->group(function () {
-
-    Route::get('/kategori-pakaian', [KategoriPakaianController::class, 'index'])
-        ->name('kategori-pakaian.index');
-
-    Route::get('/kategori-pakaian/create', [KategoriPakaianController::class, 'create'])
-        ->name('kategori-pakaian.create');
-
-    Route::post('/kategori-pakaian', [KategoriPakaianController::class, 'store'])
-        ->name('kategori-pakaian.store');
-
-    Route::get('/kategori-pakaian/{kategori_pakaian}/edit', [KategoriPakaianController::class, 'edit'])
-        ->name('kategori-pakaian.edit');
-
-    Route::put('/kategori-pakaian/{kategori_pakaian}', [KategoriPakaianController::class, 'update'])
-        ->name('kategori-pakaian.update');
-
-    Route::delete('/kategori-pakaian/{kategori_pakaian}', [KategoriPakaianController::class, 'destroy'])
-        ->name('kategori-pakaian.destroy');
+    Route::resource('kategori-pakaian', KategoriPakaianController::class)
+        ->except(['show']);
 });
 
-// Halaman khusus Superadmin
+// ==========================================
+// MASTER DATA PAKAIAN (SUPERADMIN)
+// ==========================================
+
+Route::middleware(['auth', 'role:Superadmin'])->group(function () {
+    Route::resource('pakaian', PakaianController::class)
+        ->except(['show']);
+});
+
+// ==========================================
+// HALAMAN BERDASARKAN ROLE
+// ==========================================
+
 Route::get('/superadmin', function () {
     return 'Halaman Superadmin Rona Busana';
-})->middleware(['auth', 'role:Superadmin'])
-    ->name('superadmin');
+})->middleware(['auth', 'role:Superadmin'])->name('superadmin');
 
-// Halaman khusus Vendor
 Route::get('/vendor', function () {
     return 'Halaman Vendor Rona Busana';
-})->middleware(['auth', 'role:Vendor'])
-    ->name('vendor');
+})->middleware(['auth', 'role:Vendor'])->name('vendor');
 
-// Halaman khusus Pengguna
 Route::get('/pengguna', function () {
     return 'Halaman Pengguna Rona Busana';
-})->middleware(['auth', 'role:Pengguna'])
-    ->name('pengguna');
+})->middleware(['auth', 'role:Pengguna'])->name('pengguna');
 
-// Pemesanan
-Route::get('/pemesanan', [PemesananController::class, 'index'])
-    ->middleware(['auth', 'role:Pengguna'])
-    ->name('pemesanan.index');
+// ==========================================
+// T1 - PENGAJUAN PEMESANAN OLEH PENGGUNA
+// ==========================================
 
-// Logout
+Route::middleware(['auth', 'role:Pengguna'])->group(function () {
+    Route::get('/pemesanan', [PemesananController::class, 'index'])
+        ->name('pemesanan.index');
+
+    Route::get('/pemesanan/create', [PemesananController::class, 'create'])
+        ->name('pemesanan.create');
+
+    Route::post('/pemesanan', [PemesananController::class, 'store'])
+        ->name('pemesanan.store');
+});
+
+// ==========================================
+// T2, T3, T4 - PENGELOLAAN OLEH VENDOR
+// ==========================================
+
+Route::middleware(['auth', 'role:Vendor'])->group(function () {
+
+    // Daftar pesanan masuk
+    Route::get('/pesanan-masuk', [PemesananVendorController::class, 'index'])
+        ->name('pemesanan-vendor.index');
+
+    // T2 - Persetujuan pesanan
+    Route::patch('/pesanan/{pemesanan}/setujui', [PemesananVendorController::class, 'setujui'])
+        ->name('pemesanan.setujui');
+
+    Route::patch('/pesanan/{pemesanan}/tolak', [PemesananVendorController::class, 'tolak'])
+        ->name('pemesanan.tolak');
+
+    // T3 - Serah terima pakaian
+    Route::patch('/pesanan/{pemesanan}/serah-terima', [PemesananVendorController::class, 'serahTerima'])
+        ->name('pemesanan.serah-terima');
+
+    // T4 - Pengembalian pakaian
+    Route::patch('/pesanan/{pemesanan}/pengembalian', [PemesananVendorController::class, 'pengembalian'])
+        ->name('pemesanan.pengembalian');
+});
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class KategoriPakaian extends Model
 {
@@ -12,4 +13,9 @@ class KategoriPakaian extends Model
         'nama_kategori',
         'deskripsi',
     ];
+
+    public function pakaians(): HasMany
+    {
+        return $this->hasMany(Pakaian::class, 'kategori_pakaian_id');
+    }
 }
