@@ -31,7 +31,7 @@
 
 
         <div class="card">
-            <h3>Kelola Pengguna</h3>php artisan migrate
+            <h3>Kelola Pengguna</h3>
             <p>Melihat dan mengelola akun pengguna dalam sistem.</p>
         </div>
 
@@ -62,22 +62,30 @@
             <p>Memantau proses pengembalian pakaian.</p>
         </div>
 
-    @elseif ($role === 'Pengguna')
+@elseif ($role === 'Pengguna')
 
-        <div class="card">
-            <h3>Katalog Pakaian</h3>
-            <p>Melihat berbagai pilihan pakaian yang tersedia untuk disewa.</p>
-        </div>
+    <a href="{{ route('pemesanan.create') }}"
+       class="card"
+       style="text-decoration:none;color:inherit;display:block;">
+        <h3>Katalog Pakaian</h3>
+        <p>Melihat berbagai pilihan pakaian adat yang tersedia untuk disewa.</p>
+    </a>
 
-        <div class="card">
-            <h3>Pesanan Saya</h3>
-            <p>Melihat status pemesanan dan pembayaran.</p>
-        </div>
+    <a href="{{ route('pemesanan.index') }}"
+       class="card"
+       style="text-decoration:none;color:inherit;display:block;">
+        <h3>Pesanan Saya</h3>
+        <p>Melihat riwayat dan status pemesanan pakaian.</p>
+    </a>
 
-        <div class="card">
-            <h3>Review</h3>
-            <p>Memberikan ulasan setelah menyewa pakaian.</p>
-        </div>
+    <a href="{{ route('review.index') }}"
+   class="card"
+   style="text-decoration:none;color:inherit;display:block;">
+    <h3>Review</h3>
+    <p>Memberikan ulasan dan penilaian setelah menyewa pakaian.</p>
+    <small>Berikan rating dan komentar atas pengalaman penyewaan kamu.</small>
+    </a>
+
 
     @else
 

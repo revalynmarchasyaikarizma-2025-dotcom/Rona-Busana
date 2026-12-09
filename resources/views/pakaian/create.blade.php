@@ -37,6 +37,30 @@
             </select>
         </div>
 
+@if(auth()->user()->role->nama_role === 'Superadmin')
+    <div style="margin-bottom:15px;">
+        <label>Vendor Pemilik Pakaian</label>
+
+        <select name="vendor_id" required
+                style="width:100%; padding:10px; margin-top:5px;">
+            <option value="">-- Pilih Vendor --</option>
+
+            @foreach($vendors as $vendor)
+                <option value="{{ $vendor->id }}"
+                    {{ old('vendor_id') == $vendor->id ? 'selected' : '' }}>
+                    {{ $vendor->name }} ({{ $vendor->email }})
+                </option>
+            @endforeach
+        </select>
+
+        @if($vendors->isEmpty())
+            <small style="color:red;">
+                Belum ada akun Vendor. Buat akun Vendor terlebih dahulu.
+            </small>
+        @endif
+    </div>
+@endif
+
         <div style="margin-bottom:15px;">
             <label>Deskripsi</label>
             <textarea name="deskripsi" rows="3" style="width:100%; padding:10px; margin-top:5px;">{{ old('deskripsi') }}</textarea>
