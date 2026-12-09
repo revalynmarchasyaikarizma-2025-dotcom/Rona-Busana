@@ -8,6 +8,7 @@ use App\Http\Controllers\KategoriPakaianController;
 use App\Http\Controllers\PakaianController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\PemesananVendorController;
+use App\Http\Controllers\ReviewController;
 
 // ==========================================
 // GUEST
@@ -94,6 +95,13 @@ Route::middleware(['auth', 'role:Pengguna'])->group(function () {
 
     Route::post('/pemesanan', [PemesananController::class, 'store'])
         ->name('pemesanan.store');
+
+        // FITUR REVIEW PENGGUNA
+    Route::get('/review', [ReviewController::class, 'index'])
+    ->name('review.index');
+
+    Route::post('/review/{pemesanan}', [ReviewController::class, 'store'])
+    ->name('review.store');
 });
 
 // ==========================================

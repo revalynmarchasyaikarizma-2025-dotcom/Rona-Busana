@@ -1,9 +1,9 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use App\Models\Pakaian;
 use App\Models\KategoriPakaian;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class PakaianController extends Controller
@@ -21,6 +21,14 @@ class PakaianController extends Controller
         }
     }
 
+    // Mengambil daftar akun Vendor
+    private function daftarVendor()
+    {
+        return User::whereHas('role', function ($query) {
+            $query->where('nama_role', 'Vendor');
+        })->orderBy('name')->get();
+    }
+
     // Menampilkan daftar pakaian
     public function index(Request $request)
     {
@@ -35,7 +43,11 @@ class PakaianController extends Controller
 
         $pakaians = $query
             ->when($keyword, function ($query) use ($keyword) {
-                $query->where('nama_pakaian', 'like', '%' . $keyword . '%');
+                $query->where(
+                    'nama_pakaian',
+                    'like',
+                    '%' . $keyword . '%'
+                );
             })
             ->latest()
             ->paginate(10)
@@ -48,8 +60,9 @@ class PakaianController extends Controller
     public function create()
     {
         $kategoris = KategoriPakaian::orderBy('nama_kategori')->get();
+        $vendors = $this->daftarVendor();
 
-        return view('pakaian.create', compact('kategoris'));
+        return view('pakaian.create', compact('kategoris', 'vendors'));
     }
 
     // Menyimpan pakaian baru
@@ -64,9 +77,30 @@ class PakaianController extends Controller
             'stok' => 'required|integer|min:0',
         ]);
 
-        // Vendor otomatis menjadi pemilik pakaian
         if (auth()->user()->role->nama_role === 'Vendor') {
+            // Vendor otomatis menjadi pemilik pakaian
             $validated['vendor_id'] = auth()->id();
+        } else {
+            // Superadmin wajib memilih Vendor
+            $request->validate([
+                'vendor_id' => 'required|integer|exists:users,id',
+            ]);
+
+            $vendor = User::whereKey($request->vendor_id)
+                ->whereHas('role', function ($query) {
+                    $query->where('nama_role', 'Vendor');
+                })
+                ->first();
+
+            if (!$vendor) {
+                return back()
+                    ->withErrors([
+                        'vendor_id' => 'Akun yang dipilih bukan Vendor.',
+                    ])
+                    ->withInput();
+            }
+
+            $validated['vendor_id'] = $vendor->id;
         }
 
         Pakaian::create($validated);
@@ -81,8 +115,12 @@ class PakaianController extends Controller
         $this->periksaPemilik($pakaian);
 
         $kategoris = KategoriPakaian::orderBy('nama_kategori')->get();
+        $vendors = $this->daftarVendor();
 
-        return view('pakaian.edit', compact('pakaian', 'kategoris'));
+        return view(
+            'pakaian.edit',
+            compact('pakaian', 'kategoris', 'vendors')
+        );
     }
 
     // Memperbarui data pakaian
@@ -99,6 +137,29 @@ class PakaianController extends Controller
             'stok' => 'required|integer|min:0',
         ]);
 
+        if (auth()->user()->role->nama_role === 'Superadmin') {
+            $request->validate([
+                'vendor_id' => 'required|integer|exists:users,id',
+            ]);
+
+            $vendor = User::whereKey($request->vendor_id)
+                ->whereHas('role', function ($query) {
+                    $query->where('nama_role', 'Vendor');
+                })
+                ->first();
+
+            if (!$vendor) {
+                return back()
+                    ->withErrors([
+                        'vendor_id' => 'Akun yang dipilih bukan Vendor.',
+                    ])
+                    ->withInput();
+            }
+
+            $validated['vendor_id'] = $vendor->id;
+        }
+
+        // Vendor tidak dapat mengganti pemilik pakaian
         $pakaian->update($validated);
 
         return redirect()->route('pakaian.index')
