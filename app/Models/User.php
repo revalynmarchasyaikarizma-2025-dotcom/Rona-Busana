@@ -27,4 +27,24 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class, 'role_id');
     }
+
+        public function pemesanans()
+    {
+        return $this->hasMany(Pemesanan::class, 'user_id');
+    }
+
+    public function pakaians()
+    {
+        return $this->hasMany(Pakaian::class, 'vendor_id');
+    }
+
+    public function pengembalianVendor()
+    {
+        return $this->hasMany(Pengembalian::class, 'vendor_id');
+    }
+
+    public function pesananDiproses()
+    {
+        return $this->hasMany(Pemesanan::class, 'diproses_oleh');
+    }
 }

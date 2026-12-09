@@ -9,6 +9,8 @@ use App\Http\Controllers\PakaianController;
 use App\Http\Controllers\PemesananController;
 use App\Http\Controllers\PemesananVendorController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\Superadmin\UserManagementController;
+use App\Http\Controllers\Superadmin\PenyewaanController;
 
 // ==========================================
 // GUEST
@@ -65,6 +67,60 @@ Route::middleware(['auth', 'role:Superadmin,Vendor'])->group(function () {
     Route::resource('pakaian', PakaianController::class)
         ->except(['show']);
 });
+
+
+// ==========================================
+// KELOLA PENGGUNA DAN VENDOR (SUPERADMIN)
+// ==========================================
+
+Route::middleware(['auth', 'role:Superadmin'])
+    ->prefix('superadmin')
+    ->name('superadmin.')
+    ->group(function () {
+
+        // KELOLA PENGGUNA
+        Route::get('/pengguna', [UserManagementController::class, 'users'])
+            ->name('users.index');
+
+        Route::get('/pengguna/create', [UserManagementController::class, 'create'])
+            ->defaults('type', 'pengguna')
+            ->name('users.create');
+
+        Route::post('/pengguna', [UserManagementController::class, 'store'])
+            ->defaults('type', 'pengguna')
+            ->name('users.store');
+
+        // KELOLA VENDOR
+        Route::get('/vendor', [UserManagementController::class, 'vendors'])
+            ->name('vendors.index');
+
+        Route::get('/vendor/create', [UserManagementController::class, 'create'])
+            ->defaults('type', 'vendor')
+            ->name('vendors.create');
+
+        Route::post('/vendor', [UserManagementController::class, 'store'])
+            ->defaults('type', 'vendor')
+            ->name('vendors.store');
+
+        // EDIT AKUN
+        Route::get('/akun/{user}/edit', [UserManagementController::class, 'edit'])
+            ->name('users.edit');
+
+        Route::put('/akun/{user}', [UserManagementController::class, 'update'])
+            ->name('users.update');
+
+        // HAPUS AKUN
+        Route::delete('/pengguna/{user}', [UserManagementController::class, 'destroy'])
+            ->name('users.destroy');
+
+        Route::delete('/vendor/{user}', [UserManagementController::class, 'destroy'])
+            ->name('vendors.destroy');
+
+                    // DATA PENYEWAAN
+        Route::get('/penyewaan', [PenyewaanController::class, 'index'])
+            ->name('penyewaan.index');
+    });
+
 
 // ==========================================
 // HALAMAN BERDASARKAN ROLE

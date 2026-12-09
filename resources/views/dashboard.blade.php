@@ -29,21 +29,27 @@
     <p>Menambahkan dan mengelola kategori pakaian seperti kebaya, pakaian adat, dan kostum tari.</p>
 </a>
 
-
-        <div class="card">
+        <a href="{{ route('superadmin.users.index') }}"
+           class="card"
+           style="text-decoration:none;color:inherit;display:block;">
             <h3>Kelola Pengguna</h3>
             <p>Melihat dan mengelola akun pengguna dalam sistem.</p>
-        </div>
+        </a>
 
-        <div class="card">
+        <a href="{{ route('superadmin.vendors.index') }}"
+           class="card"
+           style="text-decoration:none;color:inherit;display:block;">
             <h3>Kelola Vendor</h3>
             <p>Mengelola data vendor yang terdaftar.</p>
-        </div>
+        </a>
 
-        <div class="card">
+                <a href="{{ route('superadmin.penyewaan.index') }}"
+           class="card"
+           style="text-decoration:none;color:inherit;display:block;">
             <h3>Data Penyewaan</h3>
             <p>Memantau seluruh aktivitas penyewaan pakaian.</p>
-        </div>
+        </a>
+
 
     @elseif ($role === 'Vendor')
 
