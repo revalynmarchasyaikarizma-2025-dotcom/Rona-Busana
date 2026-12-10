@@ -184,6 +184,10 @@ Route::middleware(['auth', 'role:Vendor'])->group(function () {
     // T4 - Pengembalian pakaian
     Route::patch('/pesanan/{pemesanan}/pengembalian', [PemesananVendorController::class, 'pengembalian'])
         ->name('pemesanan.pengembalian');
+
+    // Halaman daftar pengembalian
+    Route::get('/pengembalian', [PemesananVendorController::class, 'daftarPengembalian'])
+        ->name('pengembalian.index');
 });
 
 // ==========================================

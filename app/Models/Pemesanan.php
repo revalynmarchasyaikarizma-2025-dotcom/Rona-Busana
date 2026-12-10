@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Pemesanan extends Model
 {
@@ -35,4 +36,9 @@ class Pemesanan extends Model
     {
         return $this->hasMany(DetailPemesanan::class);
     }
+
+    public function pengembalian(): HasOne
+   {
+    return $this->hasOne(Pengembalian::class);
+   }
 }

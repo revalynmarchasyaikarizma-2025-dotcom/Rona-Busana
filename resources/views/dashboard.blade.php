@@ -58,15 +58,19 @@
     <p>Menambahkan dan mengelola pakaian yang disewakan.</p>
 </a>
 
-        <div class="card">
-            <h3>Pesanan Masuk</h3>
-            <p>Melihat pesanan penyewaan dari pelanggan.</p>
-        </div>
+        <a href="{{ route('pemesanan-vendor.index') }}"
+   class="card"
+   style="text-decoration:none;color:inherit;display:block;">
+    <h3>Pesanan Masuk</h3>
+    <p>Melihat pesanan penyewaan dari pelanggan.</p>
+</a>
 
-        <div class="card">
-            <h3>Pengembalian</h3>
-            <p>Memantau proses pengembalian pakaian.</p>
-        </div>
+       <a href="{{ route('pengembalian.index') }}"
+   class="card"
+   style="text-decoration:none;color:inherit;display:block;">
+    <h3>Pengembalian</h3>
+    <p>Memantau proses pengembalian pakaian.</p>
+</a>
 
 @elseif ($role === 'Pengguna')
 

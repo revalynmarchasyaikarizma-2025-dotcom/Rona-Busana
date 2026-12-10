@@ -46,6 +46,18 @@ class PemesananController extends Controller
         $items = collect($validated['pakaian'])
             ->filter(fn ($item) => $item['jumlah'] > 0);
 
+            // Pastikan semua pakaian berasal dari Vendor yang sama.
+$vendorIds = Pakaian::whereIn(
+    'id',
+    $items->pluck('id')
+)->pluck('vendor_id')->unique();
+
+if ($vendorIds->count() > 1) {
+    throw ValidationException::withMessages([
+        'pakaian' => 'Dalam satu transaksi, kamu hanya boleh memilih pakaian dari satu Vendor.',
+    ]);
+}
+
         if ($items->isEmpty()) {
             throw ValidationException::withMessages([
                 'pakaian' => 'Pilih minimal satu pakaian untuk disewa.',
