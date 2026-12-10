@@ -14,17 +14,45 @@ use Illuminate\Validation\ValidationException;
 class PemesananVendorController extends Controller
 {
     public function index()
+
     {
-        $pemesanans = Pemesanan::with([
-            'user',
-            'detailPemesanans.pakaian',
-        ])->latest()->paginate(10);
+    $pemesanans = Pemesanan::with([
+        'user',
+        'detailPemesanans.pakaian',
+    ])
+    ->whereHas('detailPemesanans.pakaian', function ($query) {
+        $query->where('vendor_id', Auth::id());
+    })
+    ->latest()
+    ->paginate(10);
 
-        return view('pemesanan-vendor.index', compact('pemesanans'));
-    }
+    return view('pemesanan-vendor.index', compact('pemesanans'));
+   }
 
+   public function daftarPengembalian()
+{
+    $pemesanans = Pemesanan::with([
+        'user',
+        'detailPemesanans.pakaian',
+        'pengembalian',
+    ])
+    ->whereIn('status', ['diserahkan', 'dikembalikan'])
+    ->whereHas('detailPemesanans.pakaian', function ($query) {
+        $query->where('vendor_id', Auth::id());
+    })
+    ->whereDoesntHave('detailPemesanans.pakaian', function ($query) {
+        $query->where('vendor_id', '!=', Auth::id());
+    })
+    ->latest()
+    ->paginate(10);
+
+    return view('pengembalian-vendor.index', compact('pemesanans'));
+}
     public function setujui(Pemesanan $pemesanan)
     {
+
+        $this->pastikanMilikVendor($pemesanan);
+
         if ($pemesanan->status !== 'menunggu') {
             return back()->with('error', 'Pesanan sudah diproses.');
         }
@@ -40,6 +68,8 @@ class PemesananVendorController extends Controller
 
     public function tolak(Pemesanan $pemesanan)
     {
+        $this->pastikanMilikVendor($pemesanan);
+
         if ($pemesanan->status !== 'menunggu') {
             return back()->with('error', 'Pesanan sudah diproses.');
         }
@@ -61,9 +91,11 @@ class PemesananVendorController extends Controller
         ]);
 
         DB::transaction(function () use ($pemesanan, $validated) {
-            $pesanan = Pemesanan::with('detailPemesanans')
-                ->lockForUpdate()
-                ->findOrFail($pemesanan->id);
+            $pesanan = Pemesanan::with('detailPemesanans.pakaian')
+            ->lockForUpdate()
+            ->findOrFail($pemesanan->id);
+
+            $this->pastikanMilikVendor($pesanan);
 
             if ($pesanan->status !== 'disetujui') {
                 throw ValidationException::withMessages([
@@ -116,9 +148,11 @@ class PemesananVendorController extends Controller
         ]);
 
         DB::transaction(function () use ($pemesanan, $validated) {
-            $pesanan = Pemesanan::with('detailPemesanans')
-                ->lockForUpdate()
-                ->findOrFail($pemesanan->id);
+            $pesanan = Pemesanan::with('detailPemesanans.pakaian')
+            ->lockForUpdate()
+            ->findOrFail($pemesanan->id);
+
+            $this->pastikanMilikVendor($pesanan);
 
             if ($pesanan->status !== 'diserahkan') {
                 throw ValidationException::withMessages([
@@ -162,4 +196,21 @@ class PemesananVendorController extends Controller
 
         return back()->with('success', 'Pengembalian berhasil dicatat. Stok pakaian telah dikembalikan.');
     }
+
+    private function pastikanMilikVendor(Pemesanan $pemesanan): void
+{
+    $pemesanan->loadMissing('detailPemesanans.pakaian');
+
+    $semuaMilikVendor = $pemesanan->detailPemesanans->isNotEmpty()
+        && $pemesanan->detailPemesanans->every(function ($detail) {
+            return $detail->pakaian
+                && (int) $detail->pakaian->vendor_id === (int) Auth::id();
+        });
+
+    abort_unless(
+        $semuaMilikVendor,
+        403,
+        'Kamu tidak memiliki akses untuk memproses pesanan ini.'
+    );
+}
 }
